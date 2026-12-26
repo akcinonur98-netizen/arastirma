@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>YouTube Araştırma</title>
+<style>
+:root{color-scheme:light dark;--z:#f6f5f2;--k:#fff;--y:#17181c;--i:#676a73;--c:#e3e1dc;--v:#c4302b}
+@media(prefers-color-scheme:dark){:root{--z:#121316;--k:#1c1e23;--y:#f1f0ec;--i:#9da0a8;--c:#30333a;--v:#ff6b63}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--z);color:var(--y);font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--c);background:var(--k);border-radius:10px;min-height:44px;padding:8px 12px}
+input,select{width:100%;margin-bottom:8px}
+button{cursor:pointer}
+nav button{font-size:14px;padding:6px 12px}
+nav button[aria-pressed=true]{background:var(--y);color:var(--z);border-color:var(--y)}
+.ana{width:100%;background:var(--v);border-color:var(--v);color:#fff;font-weight:600}
+.kart{background:var(--k);border:1px solid var(--c);border-radius:14px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.kart img{width:100%;border-radius:8px;display:block;margin-bottom:8px}
+.kart b{display:block}
+.kucuk{color:var(--i);font-size:14px;margin:4px 0}
+.sira{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sira button,.sira a{font-size:14px;min-height:38px}
+.sira a{color:inherit;text-decoration:none;border:1px solid var(--c);border-radius:10px;padding:6px 12px;display:inline-flex;align-items:center}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.izgara>*{margin-top:8px;padding:8px;font-size:13px}
+.izgara>p,.izgara>button,.izgara>.genis{grid-column:1/-1}
+.izgara .sira,.izgara .kucuk{font-size:12px}
+label.sec{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+label.sec input{width:20px;height:20px;min-height:0;margin:0}
+#durum{margin:12px 0;color:var(--v)}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:2;background:var(--z);padding-top:4px}
+nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+nav button{white-space:nowrap;border-radius:99px;flex:none}
+#form{background:var(--k);border:1px solid var(--c);border-radius:16px;padding:12px}
+#q,#form select{background:var(--z)}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--i);font-size:14px}
+.kart{box-shadow:0 1px 4px #0000000f}
+.kart img{aspect-ratio:16/9;object-fit:cover}
+.rakam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.rakam div{background:var(--z);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--i)}
+.rakam strong{display:block;font-size:16px;color:var(--y)}
+.tablo{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--c);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.etiket{display:inline-block;border:1px solid var(--c);border-radius:99px;padding:2px 8px;margin:2px;font-size:12px}
+.not{width:100%;min-height:64px;margin-top:8px;font:inherit;font-size:14px;color:inherit;background:var(--z);border:1px solid var(--c);border-radius:10px;padding:8px}
+.izgara .rakam{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>YouTube Araştırma <button id="ayarDugme" aria-label="Anahtar ayarı">⚙︎</button></h1>
+<nav id="sekmeler"></nav>
+</header>
+<section id="ayar" class="kart" hidden>
+<b>YouTube API anahtarı</b>
+<p class="kucuk">Yalnız bu telefonda saklanır.</p>
+<input id="anahtar" type="password" autocomplete="off" aria-label="API anahtarı">
+<div class="sira"><button id="kaydet">Kaydet</button><button id="sil">Sil</button></div>
+</section>
+
+<form id="form">
+<input id="q" autocomplete="off">
+<details id="filtre"><summary>Filtreler</summary>
+<select id="gun" aria-label="Tarih"><option value="0">Tüm zamanlar</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select>
+<select id="sure" aria-label="Süre"><option value="any">Her uzunluk</option><option value="short">4 dakikadan kısa</option><option value="medium">4-20 dakika</option><option value="long">20 dakikadan uzun</option></select>
+<select id="bolge" aria-label="Ülke"><option value="TR">Türkiye</option><option value="US">ABD</option><option value="ES">İspanya</option><option value="MX">Meksika</option><option value="DE">Almanya</option><option value="GB">İngiltere</option></select>
+<select id="boy" aria-label="Kanal büyüklüğü"><option value="0">Her büyüklükte kanal</option><option value="10000">10 binden az abone</option><option value="100000" selected>100 binden az abone</option><option value="1000000">1 milyondan az abone</option></select>
+<select id="tip" aria-label="Video tipi"><option value="">Shorts + uzun</option><option value="uzun">Yalnız uzun (3 dk üstü)</option><option value="kisa">Yalnız kısa (3 dk ve altı)</option></select>
+<label class="sec"><input type="checkbox" id="yan">Kapakları yan yana göster</label>
+</details>
+<button class="ana">Getir</button>
+</form>
+<div id="durum" role="status"></div>
+<div id="sonuc"></div>
+<p class="kucuk">Veriler YouTube’dan canlı çekilir, kaydedilmez. Günde 100 arama hakkı var.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const oku=()=>{try{return localStorage.getItem("ytAnahtar")||""}catch{return window.gecici||""}};
+const yaz=v=>{window.gecici=v;try{v?localStorage.setItem("ytAnahtar",v):localStorage.removeItem("ytAnahtar")}catch{}};
+const SEKME={video:["Video ara","Konu yaz: futbolcu hikayesi"],nis:["Niş kanallar","Konu yaz: futbolcu hikayesi"],benzer:["Benzer kanallar","@takmaad veya kanal adresi"],rakip:["Rakiplerim",""],incele:["Kanal incele","@takmaad veya kanal adresi"],yorum:["Yorumlar","Video adresi"],trend:["Popüler",""],kayit:["Kayıtlarım",""]};
+const BOS=s=>s==="trend"||s==="rakip"||s==="kayit";
+let secili="video";
+function el(tag,sinif,metin){const e=document.createElement(tag);if(sinif)e.className=sinif;if(metin!=null)e.textContent=metin;return e}
+const say=n=>n==null?"gizli":new Intl.NumberFormat("tr-TR",{notation:"compact",maximumFractionDigits:1}).format(+n);
+function sec(s){secili=s;for(const b of $("sekmeler").children)b.setAttribute("aria-pressed",b.dataset.s===s);
+$("q").hidden=BOS(s);$("q").placeholder=SEKME[s][1];$("q").setAttribute("aria-label",SEKME[s][1]||"Arama");
+$("gun").hidden=s!=="video"&&s!=="nis";$("sure").hidden=s!=="video";$("bolge").hidden=!["video","nis","benzer","trend"].includes(s);
+$("boy").hidden=s!=="nis"&&s!=="benzer";$("tip").hidden=!["nis","incele","rakip","trend"].includes(s);$("yan").parentElement.hidden=s==="yorum"||s==="benzer";
+$("filtre").hidden=s==="yorum";$("form").hidden=s==="kayit";if(s==="kayit")kayitGoster();$("sonuc").replaceChildren();$("durum").textContent=""}
+for(const[s,[ad]]of Object.entries(SEKME)){const b=el("button","",ad);b.type="button";b.dataset.s=s;b.onclick=()=>sec(s);$("sekmeler").append(b)}
+async function api(yol,p){
+ const u=new URL("https://www.googleapis.com/youtube/v3/"+yol);
+ for(const[a,d]of Object.entries(p))if(d!==""&&d!=null)u.searchParams.set(a,d);
+ let c;try{c=await fetch(u,{headers:{"X-Goog-Api-Key":oku()}})}catch{throw Error(location.hostname.endsWith(".github.io")?"YouTube’a ulaşılamadı. İnterneti veya reklam engelleyiciyi kontrol et.":"Sayfa burada YouTube’a bağlanamıyor. İnternetin açıksa sayfayı github.io adresinden aç.")}
+ const j=await c.json().catch(()=>({}));
+ if(!c.ok){const n=j.error?.errors?.[0]?.reason;throw Error({quotaExceeded:"Bugünkü hak doldu.",commentsDisabled:"Bu videoda yorumlar kapalı.",keyInvalid:"Anahtar geçersiz.",badRequest:"İstek reddedildi. Anahtarı ve yazdığını kontrol et."}[n]||j.error?.message||"Hata "+c.status)}
+ return j}
+async function toplu(yol,ids,part){const m={};for(let i=0;i<ids.length;i+=50){const j=await api(yol,{part,id:ids.slice(i,i+50).join(","),maxResults:50});for(const x of j.items||[])m[x.id]=x}return ids.map(i=>m[i]).filter(Boolean)}
+function baglanti(metin,adres){const a=el("a","",metin);a.href=adres;a.target="_blank";a.rel="noopener";return a}
+function dugme(metin,sekme,deger){const b=el("button","",metin);b.onclick=()=>{sec(sekme);$("q").value=deger;$("form").requestSubmit();scrollTo(0,0)};return b}
+function sure(iso){const m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/.exec(iso||"")||[];const s=(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0);const sn=String(s%60).padStart(2,"0");return s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+sn:Math.floor(s/60)+":"+sn}
+const rakipler=()=>{try{return JSON.parse(localStorage.getItem("ytRakip"))||[]}catch{return window.rk||[]}};
+const rakipYaz=l=>{window.rk=l;try{localStorage.setItem("ytRakip",JSON.stringify(l))}catch{}};
+function rakipDugme(id){const b=el("button","",rakipler().includes(id)?"Takipten çıkar":"Rakibe ekle");b.type="button";b.onclick=()=>{let l=rakipler();if(l.includes(id))l=l.filter(x=>x!==id);else{if(l.length>=20){$("durum").textContent="En fazla 20 rakip eklenebilir.";return}l=[...l,id]}rakipYaz(l);b.textContent=l.includes(id)?"Takipten çıkar":"Rakibe ekle"};return b}
+const saniye=iso=>{const m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/.exec(iso||"")||[];return (+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)};
+const tipUyar=v=>{const t=$("tip").value;return !t||(saniye(v.contentDetails?.duration)<=180)===(t==="kisa")};
+const boyUyar=c=>{const m=+$("boy").value;return !m||(!c.statistics?.hiddenSubscriberCount&&+c.statistics?.subscriberCount<m)};
+const tarihten=()=>{const g=+$("gun").value;return g?new Date(Date.now()-g*864e5).toISOString():""};
+async function kanalBul(q){let d=q,m;try{d=decodeURIComponent(q)}catch{}
+ const p={part:"snippet,statistics,contentDetails"};
+ if(m=/(UC[\w-]{22})/.exec(d))p.id=m[1];else if(m=/@([^\/?#\s]+)/.exec(d))p.forHandle="@"+m[1];else throw Error("@takmaad veya kanal adresi yaz.");
+ const c=(await api("channels",p)).items?.[0];if(!c)throw Error("Kanal bulunamadı.");return c}
+async function yuklemeler(c,n){const l=await api("playlistItems",{part:"contentDetails",playlistId:c.contentDetails.relatedPlaylists.uploads,maxResults:n});
+ return toplu("videos",(l.items||[]).map(x=>x.contentDetails.videoId),PV)}
+function kopyala(metin,veri){const b=el("button","ana",metin);b.type="button";b.onclick=async()=>{try{await navigator.clipboard.writeText(veri);b.textContent="Kopyalandı, Claude’a yapıştır"}catch{b.textContent="Kopyalanamadı"}};return b}
+const satir=v=>"- "+v.snippet.title+" | "+v.snippet.channelTitle+" | "+say(v.statistics?.viewCount)+" izlenme | "+sure(v.contentDetails?.duration)+" | "+v.snippet.publishedAt.slice(0,10);
+const kayitlar=()=>{try{return JSON.parse(localStorage.getItem("ytKayit"))||[]}catch{return window.ky||[]}};
+const kayitYaz=l=>{window.ky=l;try{localStorage.setItem("ytKayit",JSON.stringify(l))}catch{}};
+function kayitDugme(id){const var_=()=>kayitlar().some(x=>x.id===id);const b=el("button","",var_()?"Kaydı sil":"Kaydet");b.type="button";b.onclick=()=>{let l=kayitlar();if(var_())l=l.filter(x=>x.id!==id);else{if(l.length>=50){$("durum").textContent="En fazla 50 video kaydedilir.";return}l=[...l,{id,not:""}]}kayitYaz(l);b.textContent=var_()?"Kaydı sil":"Kaydet"};return b}
+function rakamlar(l){const d=el("div","rakam");for(const[deger,ad]of l){const k=el("div");k.append(el("strong","",deger),ad);d.append(k)}return d}
+function detayDugme(v,kart){const b=el("button","","Detay");b.type="button";let acik;b.onclick=()=>{if(acik){acik.remove();acik=null;return}acik=el("div","genis");const s=v.snippet;
+ acik.append(el("p","kucuk","Etiketler:"),...(s.tags?.length?s.tags.map(t=>el("span","etiket",t)):[el("span","kucuk","yok")]),el("p","kucuk","Açıklama:"));
+ const a=el("div","kucuk",s.description||"yok");a.style.whiteSpace="pre-wrap";acik.append(a);kart.append(acik)};return b}
+async function kayitGoster(){const l=kayitlar(),n=++no;if(!l.length){$("durum").textContent="Henüz kayıt yok. Bir videoda “Kaydet”e bas.";return}
+ if(!oku()){$("durum").textContent="Önce anahtarını kaydet.";return}
+ $("durum").textContent="Getiriliyor…";
+ try{const v=await toplu("videos",l.map(x=>x.id),PV);if(n!==no||secili!=="kayit")return;$("durum").textContent="";
+  $("sonuc").replaceChildren(...v.map(x=>{const k=videoKart(x),t=el("textarea","not");t.placeholder="Notun: bu videodan ne alacaksın?";t.value=l.find(y=>y.id===x.id)?.not||"";t.oninput=()=>kayitYaz(kayitlar().map(y=>y.id===x.id?{...y,not:t.value}:y));k.append(t);return k}))}
+ catch(h){if(n===no&&secili==="kayit")$("durum").textContent=h.message}}
+function tablo(k){const d=el("div","kart genis tablo"),t=el("table");const sira=(etiket,h)=>{const r=el("tr");for(const x of h)r.append(el(etiket,"",x));t.append(r)};
+ sira("th",["Kanal","Abone","İzlenme","Video"]);for(const c of k){const i=c.statistics||{};sira("td",[c.snippet.title,i.hiddenSubscriberCount?"gizli":say(i.subscriberCount),say(i.viewCount),say(i.videoCount)])}d.append(t);return d}
+function videoKart(v){const s=v.snippet,t=v.statistics||{},k=el("article","kart");
+ const r=s.thumbnails?.medium?.url;if(r){const i=el("img");i.src=r;i.alt="";i.loading="lazy";k.append(i)}
+ k.append(el("b","",s.title),el("p","kucuk",s.channelTitle+" · "+new Date(s.publishedAt).toLocaleDateString("tr-TR")+" · "+sure(v.contentDetails?.duration)),
+ rakamlar([[say(t.viewCount),"izlenme"],[say(t.likeCount),"beğeni"],[say(t.commentCount),"yorum"]]));
+ const d=el("div","sira");d.append(baglanti("İzle","https://www.youtube.com/watch?v="+v.id),dugme("Yorumlar","yorum","https://youtu.be/"+v.id),dugme("Kanalı incele","incele","https://youtube.com/channel/"+s.channelId),detayDugme(v,k),kayitDugme(v.id));k.append(d);return k}
+function kanalKart(c){const s=c.snippet,t=c.statistics||{},k=el("article","kart");
+ k.append(el("b","",s.title),rakamlar([[t.hiddenSubscriberCount?"gizli":say(t.subscriberCount),"abone"],[say(t.viewCount),"izlenme"],[say(t.videoCount),"video"]]),el("p","kucuk","Açılış: "+new Date(s.publishedAt).toLocaleDateString("tr-TR")+(s.country?" · "+s.country:"")));
+ const d=el("div","sira");d.append(dugme("Videolarını gör","incele","https://youtube.com/channel/"+c.id),rakipDugme(c.id),dugme("Benzerleri","benzer","https://youtube.com/channel/"+c.id),baglanti("YouTube’da aç","https://www.youtube.com/channel/"+c.id));k.append(d);return k}
+const PV="snippet,statistics,contentDetails";
+const IS={
+ async video(q){const j=await api("search",{part:"snippet",type:"video",q,maxResults:25,order:"viewCount",regionCode:$("bolge").value,videoDuration:$("sure").value,publishedAfter:tarihten()});
+  const v=await toplu("videos",(j.items||[]).map(x=>x.id.videoId),PV);
+  return v.length?[kopyala("Listeyi kopyala (Claude’a sor)","YouTube’da \""+q+"\" aramasında çıkan videolar. Hangi başlık ve konu fikirleri öne çıkıyor?\n\n"+v.map(satir).join("\n")),...v.map(videoKart)]:[]},
+ async nis(q){const j=await api("search",{part:"snippet",type:"video",q,maxResults:50,order:"viewCount",regionCode:$("bolge").value,publishedAfter:tarihten()});
+  const v=(await toplu("videos",(j.items||[]).map(x=>x.id.videoId),PV)).filter(tipUyar);
+  const k=(await toplu("channels",[...new Set(v.map(x=>x.snippet.channelId))],"snippet,statistics")).filter(boyUyar);
+  if(!k.length)return[];
+  return [el("p","kucuk","Bu konuda çok izlenen videosu olan "+k.length+" kanal:"),...k.flatMap(c=>{const kart=kanalKart(c);kart.classList.add("genis");return[kart,videoKart(v.find(x=>x.snippet.channelId===c.id))]})]},
+ async benzer(q){const c=await kanalBul(q);const son=(await yuklemeler(c,10)).slice(0,3);if(!son.length)throw Error("Bu kanalda video yok.");
+  const idler=new Set();
+  for(const v of son){const ara=v.snippet.title.replace(/#\S+|[|()\[\]"“”!?:…-]/g," ").split(/\s+/).filter(Boolean).slice(0,6).join(" ");
+   const j=await api("search",{part:"snippet",type:"video",q:ara||c.snippet.title,maxResults:25,regionCode:$("bolge").value});
+   for(const x of j.items||[])if(x.snippet.channelId!==c.id)idler.add(x.snippet.channelId)}
+  const k=(await toplu("channels",[...idler],"snippet,statistics")).filter(boyUyar);
+  return k.length?[el("p","kucuk",c.snippet.title+" kanalının son videolarına yakın konularda video yapan kanallar (yaklaşık sonuç, 3 arama hakkı kullanır):"),...k.map(kanalKart)]:[]},
+ async rakip(){const l=rakipler();if(!l.length)throw Error("Henüz rakip yok. Bir kanal kartında “Rakibe ekle”ye bas.");
+  const k=await toplu("channels",l,"snippet,statistics,contentDetails");
+  const v=(await Promise.all(k.map(c=>yuklemeler(c,8).catch(()=>[])))).flat().filter(tipUyar).sort((a,b)=>b.snippet.publishedAt.localeCompare(a.snippet.publishedAt));
+  return [tablo(k),...k.map(c=>{const x=kanalKart(c);x.classList.add("genis");return x}),el("p","kucuk","Rakiplerin son videoları, yeniden eskiye:"),...v.map(videoKart)]},
+ async incele(q){const c=await kanalBul(q);const v=(await yuklemeler(c,50)).filter(tipUyar);
+  v.sort((a,b)=>(+b.statistics?.viewCount||0)-(+a.statistics?.viewCount||0));
+  const kart=kanalKart(c);kart.classList.add("genis");
+  return [kart,el("p","kucuk","Son videolar ("+v.length+"), en çok izlenenden aza:"),...v.map(videoKart)]},
+ async yorum(q){const m=/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/.exec(q);if(!m)throw Error("Video adresini yapıştır.");
+  const j=await api("commentThreads",{part:"snippet",videoId:m[1],order:"relevance",textFormat:"plainText",maxResults:100});
+  const y=(j.items||[]).map(x=>x.snippet.topLevelComment.snippet);
+  const kopya=el("button","ana","Yorumları kopyala (Claude’a yapıştır)");
+  kopya.onclick=async()=>{try{await navigator.clipboard.writeText("Bu YouTube yorumlarında izleyici ne istiyor?\n\n"+y.map(c=>"- "+c.textDisplay).join("\n"));kopya.textContent="Kopyalandı"}catch{kopya.textContent="Kopyalanamadı"}};
+  return [kopya,...y.map(c=>{const k=el("article","kart");k.append(el("div","",c.textDisplay),el("p","kucuk",say(c.likeCount)+" beğeni"));return k})]},
+ async trend(){const j=await api("videos",{part:PV,chart:"mostPopular",regionCode:$("bolge").value,maxResults:25});return (j.items||[]).filter(tipUyar).map(videoKart)}
+};
+let no=0;
+$("form").onsubmit=async e=>{e.preventDefault();
+ if(!oku()){$("ayar").hidden=false;$("durum").textContent="Önce anahtarını kaydet.";$("anahtar").focus();return}
+ const q=$("q").value.trim();if(!q&&!BOS(secili)){$("durum").textContent="Bir şey yaz.";return}
+ const n=++no,s=secili;$("durum").textContent="Getiriliyor…";$("sonuc").replaceChildren();
+ try{const k=await IS[s](q);if(n!==no||s!==secili)return;$("durum").textContent=k.length?"":"Sonuç yok.";$("sonuc").replaceChildren(...k)}
+ catch(h){if(n===no&&s===secili)$("durum").textContent=h.message}};
+$("yan").onchange=()=>$("sonuc").classList.toggle("izgara",$("yan").checked);
+$("ayarDugme").onclick=()=>$("ayar").hidden=!$("ayar").hidden;
+$("kaydet").onclick=()=>{const v=$("anahtar").value.trim();if(!v)return;yaz(v);$("anahtar").value="";$("ayar").hidden=true;$("durum").textContent="Anahtar kaydedildi."};
+$("sil").onclick=()=>{yaz("");$("anahtar").value="";$("durum").textContent="Anahtar silindi."};
+sec("video");if(!oku())$("ayar").hidden=false;
+</script>
+</body>
+</html>
