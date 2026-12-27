@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>YouTube Niş Bulucu V6</title>
+<style>
+:root{color-scheme:light dark;--z:#f6f5f2;--k:#fff;--y:#17181c;--i:#676a73;--c:#e3e1dc;--v:#dc3b35;--accent2:#ff8a65;--surface:#171a21;--muted:#9299a7;--line:#2c313b;--glow:0 18px 55px #00000024}
+@media(prefers-color-scheme:dark){:root{--z:#0d1016;--k:#151a23;--y:#eef2f8;--i:#9aa4b4;--c:#293140;--v:#ff625c}}
+:root{color-scheme:dark;--z:#0d1016;--k:#151a23;--y:#eef2f8;--i:#9aa4b4;--c:#293140;--v:#ff625c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--z);color:var(--y);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1440px;margin:auto;padding:24px clamp(14px,3vw,42px) 56px}
+h1{font-size:22px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--c);background:var(--k);border-radius:10px;min-height:44px;padding:8px 12px}
+input,select{width:100%;margin-bottom:8px}
+button{cursor:pointer}
+nav button{font-size:14px;padding:6px 12px}
+nav button[aria-pressed=true]{background:var(--y);color:var(--z);border-color:var(--y)}
+.ana{width:100%;background:var(--v);border-color:var(--v);color:#fff;font-weight:600}
+.kart{background:var(--k);border:1px solid var(--c);border-radius:14px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.kart img{width:100%;border-radius:8px;display:block;margin-bottom:8px}
+.kart b{display:block}
+.kucuk{color:var(--i);font-size:14px;margin:4px 0}
+.sira{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sira button,.sira a{font-size:14px;min-height:38px}
+.sira a{color:inherit;text-decoration:none;border:1px solid var(--c);border-radius:10px;padding:6px 12px;display:inline-flex;align-items:center}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.izgara>*{margin-top:8px;padding:8px;font-size:13px}
+.izgara>p,.izgara>button,.izgara>.genis{grid-column:1/-1}
+.izgara .sira,.izgara .kucuk{font-size:12px}
+label.sec{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+label.sec input{width:20px;height:20px;min-height:0;margin:0}
+#durum{margin:12px 0;color:var(--v)}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:2;background:var(--z);padding-top:4px}
+nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+nav button{white-space:nowrap;border-radius:99px;flex:none}
+#form{background:var(--k);border:1px solid var(--c);border-radius:16px;padding:12px}
+#q,#form select{background:var(--z)}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--i);font-size:14px}
+.kart{box-shadow:0 1px 4px #0000000f}
+.kart img{aspect-ratio:16/9;object-fit:cover}
+.rakam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.rakam div{background:var(--z);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--i)}
+.rakam strong{display:block;font-size:16px;color:var(--y)}
+.tablo{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--c);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.etiket{display:inline-block;border:1px solid var(--c);border-radius:99px;padding:2px 8px;margin:2px;font-size:12px}
+.not{width:100%;min-height:64px;margin-top:8px;font:inherit;font-size:14px;color:inherit;background:var(--z);border:1px solid var(--c);border-radius:10px;padding:8px}
+.izgara .rakam{grid-template-columns:1fr}
+
+/* Benzer içerik keşfi */
+.keşif{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.keşif button{font-size:13px;min-height:38px;border-radius:10px}
+.keşif .konu{background:var(--y);color:var(--z);border-color:var(--y)}
+.keşif .kapak{background:var(--k);border-color:var(--c)}
+.kart .kapak-tikla{cursor:pointer;transition:transform .15s,opacity .15s}
+.kart .kapak-tikla:hover{opacity:.9;transform:translateY(-1px)}
+.kesif-baslik{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kesif-rozet{display:inline-flex;align-items:center;border:1px solid var(--c);border-radius:99px;padding:4px 9px;font-size:12px;color:var(--i)}
+.kesif-aciklama{background:var(--z);border:1px solid var(--c);border-radius:12px;padding:10px;font-size:13px;color:var(--i);margin:8px 0}
+.skor{font-weight:700;color:var(--v)}
+.etiket.skor{font-weight:700;color:var(--v)}
+@media(min-width:700px){.kart{padding:18px}.kart img{max-height:300px;object-fit:cover;background:#0a0d12}}
+/* V5 professional workspace */
+body{background:radial-gradient(ellipse at 12% -10%,#202b3b 0,transparent 36%),var(--z)}
+header{position:relative;background:transparent;padding:0 0 18px}
+h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1.1px;margin:0 0 5px}
+h1:before{content:"▶";display:inline-grid;place-items:center;width:38px;height:38px;margin-right:10px;border-radius:12px;background:linear-gradient(135deg,#ff655e,#c92731);font-size:16px;color:white;box-shadow:0 8px 24px #d9323438}
+#ayarDugme{border-radius:12px;background:var(--k);border-color:var(--c)}
+header:after{content:"Faceless niş kanal araştırması";display:block;color:var(--i);font-size:13px;margin:0 0 16px 49px}
+nav{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;margin:14px 0 18px;padding:0}
+nav button{border:1px solid var(--c);background:#151a23;color:var(--i);border-radius:10px;padding:9px 13px;font-size:13px;transition:.18s}
+nav button:hover{border-color:#697487;color:var(--y);transform:translateY(-1px)}
+nav button[aria-pressed=true]{background:linear-gradient(135deg,#e84b47,#b92b35);border-color:#e84b47;color:white;box-shadow:0 7px 22px #c8323833}
+#form{display:grid;grid-template-columns:minmax(220px,1.8fr) repeat(3,minmax(130px,1fr));gap:10px;align-items:center;background:linear-gradient(145deg,#191f2a,#131821);border:1px solid #303949;border-radius:18px;padding:16px;box-shadow:var(--glow)}
+#q{grid-column:1/-1;font-size:16px;min-height:52px;padding:13px 16px;background:#0d121a;border-color:#354052}
+#form select{margin:0;background:#0d121a;border-color:#354052}
+#filtre{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:9px;align-items:center}
+#filtre summary{grid-column:1/-1;color:#c2cad7;font-weight:650}
+#form .ana{grid-column:1/-1;min-height:50px;border-radius:12px;background:linear-gradient(110deg,#ee514b,#bd2634);box-shadow:0 8px 24px #bd26343b}
+input,select,button{transition:border-color .16s,background .16s,transform .16s}
+input:focus,select:focus{outline:2px solid #e64a4b;outline-offset:1px}
+#durum{min-height:22px;font-weight:600}
+#sonuc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+#sonuc>.genis,#sonuc>section,#sonuc>.tablo,#sonuc>p,#sonuc>.ana{grid-column:1/-1}
+#sonuc .kart{margin:0;border-radius:16px;border-color:#2a3342;background:linear-gradient(160deg,#171e29,#121720);box-shadow:0 8px 28px #0000001c}
+#sonuc .kart:hover{border-color:#47556a}
+#sonuc .kart img{border-radius:11px;aspect-ratio:16/9;object-fit:cover;max-height:none}
+#sonuc .kart b{line-height:1.4}
+#sonuc .rakam div{background:#0e141d;border:1px solid #242d3b}
+#sonuc .sira button,#sonuc .sira a{border-radius:9px;background:#202a38;border-color:#344155}
+#sonuc .sira button:hover,#sonuc .sira a:hover{background:#2c394c}
+.kesif-aciklama{background:#101722;border-color:#344155}
+.etiket{background:#202a38;border-color:#344155}
+#ayar{margin:0 0 14px;background:#171e29}
+#ayar input{background:#0d121a}
+#sonuc .genis{width:100%}
+#sonuc .genis .kart{margin-top:10px}
+#sonuc table{min-width:540px}
+th{color:#aeb8c8}
+#sonuc .kesif-baslik{margin-bottom:8px}
+@media(max-width:900px){#sonuc{grid-template-columns:repeat(2,minmax(0,1fr))}#form{grid-template-columns:repeat(2,minmax(0,1fr))}#q,#filtre,#form .ana{grid-column:1/-1}#filtre{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:14px 12px 36px}#sonuc{grid-template-columns:1fr}#form{grid-template-columns:1fr;padding:12px}#filtre{grid-template-columns:1fr}nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}nav button{flex:none}header:after{margin-left:0}#sonuc>.kart{padding:13px}}
+
+#sonuc>*,#sonuc .genis>*{min-width:0}
+@media(max-width:600px){#sonuc{grid-template-columns:minmax(0,1fr)}}
+#nisler{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
+#nisler button{padding:0;border:0;background:none;text-align:left;font-weight:700}
+#nisler span{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;border-radius:16px;font-size:46px;margin-bottom:6px}
+.faceless{grid-column:1/-1;display:flex;gap:10px;align-items:center;color:#c2cad7}
+.faceless input{width:22px;height:22px;min-height:0;margin:0}
+.kart a.kanal{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#geri{margin:0 0 12px}
+@media(min-width:700px){#nisler{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Niş Bulucu V6 <button id="ayarDugme" aria-label="Anahtar ayarı">⚙︎</button></h1>
+<nav id="sekmeler"></nav>
+</header>
+<section id="ayar" class="kart" hidden>
+<b>YouTube API anahtarı</b>
+<p class="kucuk">Hızlı deneme için API anahtarı bu tarayıcıda saklanır. Üretimde aşağıdaki güvenli backend adresini kullan.</p>
+<label class="kucuk" for="backend">Güvenli backend adresi (önerilir)</label>
+<input id="backend" type="url" placeholder="https://youtube-api.ornek.workers.dev" aria-label="Backend adresi">
+<div class="sira"><button id="backendKaydet">Backend adresini kaydet</button><button id="backendSil">Backend'i sil</button></div>
+<label class="kucuk" for="anahtar">Doğrudan API anahtarı (yalnızca test)</label>
+<input id="anahtar" type="password" autocomplete="off" aria-label="API anahtarı">
+<div class="sira"><button id="kaydet">Kaydet</button><button id="sil">Sil</button></div>
+</section>
+
+<form id="form">
+<input id="q" autocomplete="off">
+<details id="filtre"><summary>Filtreler</summary>
+<select id="gun" aria-label="Tarih"><option value="0">Tüm zamanlar</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select>
+<select id="sure" aria-label="Süre"><option value="any">Her uzunluk</option><option value="short">4 dakikadan kısa</option><option value="medium">4-20 dakika</option><option value="long">20 dakikadan uzun</option></select>
+<select id="bolge" aria-label="Ülke"><option value="TR">Türkiye</option><option value="US">ABD</option><option value="ES">İspanya</option><option value="MX">Meksika</option><option value="DE">Almanya</option><option value="GB">İngiltere</option></select>
+<select id="boy" aria-label="Kanal büyüklüğü"><option value="0" selected>Her büyüklükte kanal</option><option value="10000">10 binden az abone</option><option value="100000">100 binden az abone</option><option value="1000000">1 milyondan az abone</option></select>
+<select id="tip" aria-label="Video tipi"><option value="">Shorts + uzun</option><option value="uzun">Yalnız uzun (3 dk üstü)</option><option value="kisa">Yalnız kısa (3 dk ve altı)</option></select>
+<select id="outlierEsik" aria-label="Outlier eşiği" hidden><option value="2">En az 2× kanal ortalaması</option><option value="3" selected>En az 3× kanal ortalaması</option><option value="5">En az 5× kanal ortalaması</option></select>
+<label class="sec"><input type="checkbox" id="yan">Kapakları yan yana göster</label>
+</details>
+<label class="faceless"><input type="checkbox" id="yuz" checked>Yalnız faceless niş kanalları</label>
+<button class="ana">Getir</button>
+</form>
+<div id="durum" role="status"></div>
+<button id="geri" type="button" hidden>← Geri</button>
+<div id="nisler"></div>
+<div id="sonuc"></div>
+<p class="kucuk">V6 · Faceless filtresi kategori, kanal adı, konu ve abone sayısına bakar; videoda yüz olup olmadığını göremez. Yanlış kalan kanalı “Gizle” ile kaldır. Veriler YouTube Data API üzerinden çekilir. Puanlar ve rekabet göstergeleri bu verilerden hesaplanan yaklaşık tahminlerdir; YouTube arama hacmi veya özel üçüncü taraf veritabanı değildir.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const oku=()=>{try{return localStorage.getItem("ytAnahtar")||""}catch{return window.gecici||""}};
+const yaz=v=>{window.gecici=v;try{v?localStorage.setItem("ytAnahtar",v):localStorage.removeItem("ytAnahtar")}catch{}};
+const backendOku=()=>{try{return localStorage.getItem("ytBackend")||""}catch{return window.ytBackend||""}};
+const backendYaz=v=>{window.ytBackend=v;try{v?localStorage.setItem("ytBackend",v):localStorage.removeItem("ytBackend")}catch{}};
+const SEKME={video:["Video ara","Konu yaz: futbolcu hikayesi"],nis:["Niş Finder","İsteğe bağlı: konu yaz veya filtrelerle keşfet"],firsat:["Fırsat bulucu","İsteğe bağlı: konu yaz veya filtrelerle keşfet"],outlier:["Outlier Finder","İsteğe bağlı: konu yaz veya filtrelerle keşfet"],anahtar:["Keyword Research","Anahtar kelime yaz"],kanalbul:["Kanal bulucu","Kanal konusu veya isim yaz"],benzer:["Benzer kanallar","@takmaad veya kanal adresi"],rakip:["Rakiplerim",""],incele:["Kanal incele","@takmaad veya kanal adresi"],lab:["Video Lab","İsteğe bağlı: konu yaz veya popülerlerden keşfet"],yorum:["Yorumlar","Video adresi"],trend:["Popüler",""],kayit:["Kayıtlarım",""]};
+const BOS=s=>s==="trend"||s==="rakip"||s==="kayit";
+const OPS=s=>["nis","firsat","outlier","lab"].includes(s);
+let secili="video";
+function el(tag,sinif,metin){const e=document.createElement(tag);if(sinif)e.className=sinif;if(metin!=null)e.textContent=metin;return e}
+const say=n=>n==null?"gizli":new Intl.NumberFormat("tr-TR",{notation:"compact",maximumFractionDigits:1}).format(+n);
+function sec(s){secili=s;for(const b of $("sekmeler").children)b.setAttribute("aria-pressed",b.dataset.s===s);
+$("q").hidden=BOS(s);$("q").placeholder=SEKME[s][1];$("q").value="";$("q").setAttribute("aria-label",SEKME[s][1]||"Arama");
+$("gun").hidden=!["video","nis","outlier","firsat","anahtar","lab"].includes(s);$("sure").hidden=!["video","outlier","firsat","lab"].includes(s);$("bolge").hidden=!["video","nis","outlier","benzer","trend","firsat","anahtar","kanalbul","lab"].includes(s);
+$("boy").hidden=!["nis","benzer","outlier","firsat","kanalbul"].includes(s);$("tip").hidden=!["nis","incele","rakip","trend","outlier","firsat","lab"].includes(s);$("outlierEsik").hidden=s!=="outlier";$("yan").parentElement.hidden=s==="yorum"||s==="benzer";
+$("filtre").hidden=s==="yorum";$("form").hidden=s==="kayit";if(s==="kayit")kayitGoster();$("sonuc").replaceChildren();$("durum").textContent=""}
+for(const[s,[ad]]of Object.entries(SEKME)){const b=el("button","",ad);b.type="button";b.dataset.s=s;b.onclick=()=>{gecmis.length=0;$("geri").hidden=true;no++;sec(s);nisGoster()};$("sekmeler").append(b)}
+async function api(yol,p){
+ const base=backendOku();
+ const u=new URL(base?base.replace(/\/$/,"")+"/youtube/"+yol:"https://www.googleapis.com/youtube/v3/"+yol);
+ for(const[a,d]of Object.entries(p))if(d!==""&&d!=null)u.searchParams.set(a,d);
+ let c;try{c=await fetch(u,{headers:base?{}:{"X-Goog-Api-Key":oku()}})}catch{throw Error("YouTube API'ye ulaşılamadı. İnterneti, backend adresini veya CORS ayarını kontrol et.")}
+ const j=await c.json().catch(()=>({}));
+ if(!c.ok){const n=j.error?.errors?.[0]?.reason;throw Error({quotaExceeded:"Bugünkü hak doldu.",commentsDisabled:"Bu videoda yorumlar kapalı.",keyInvalid:"Anahtar geçersiz.",badRequest:"İstek reddedildi. Anahtarı ve yazdığını kontrol et."}[n]||j.error?.message||"Hata "+c.status)}
+ return j}
+async function toplu(yol,ids,part){const m={};for(let i=0;i<ids.length;i+=50){const j=await api(yol,{part,id:ids.slice(i,i+50).join(","),maxResults:50});for(const x of j.items||[])m[x.id]=x}return ids.map(i=>m[i]).filter(Boolean)}
+function baglanti(metin,adres){const a=el("a","",metin);a.href=adres;a.target="_blank";a.rel="noopener";return a}
+function dugme(metin,sekme,deger){const b=el("button","",metin);b.onclick=()=>{sakla();sec(sekme);$("q").value=deger;$("form").requestSubmit();scrollTo(0,0)};return b}
+function sure(iso){const m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/.exec(iso||"")||[];const s=(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0);const sn=String(s%60).padStart(2,"0");return s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+sn:Math.floor(s/60)+":"+sn}
+const rakipler=()=>{try{return JSON.parse(localStorage.getItem("ytRakip"))||[]}catch{return window.rk||[]}};
+const rakipYaz=l=>{window.rk=l;try{localStorage.setItem("ytRakip",JSON.stringify(l))}catch{}};
+function rakipDugme(id){const b=el("button","",rakipler().includes(id)?"Takipten çıkar":"Rakibe ekle");b.type="button";b.onclick=()=>{let l=rakipler();if(l.includes(id))l=l.filter(x=>x!==id);else{if(l.length>=20){$("durum").textContent="En fazla 20 rakip eklenebilir.";return}l=[...l,id]}rakipYaz(l);b.textContent=l.includes(id)?"Takipten çıkar":"Rakibe ekle"};return b}
+const saniye=iso=>{const m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/.exec(iso||"")||[];return (+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)};
+const tipUyar=v=>{const t=$("tip").value;return !t||(saniye(v.contentDetails?.duration)<=180)===(t==="kisa")};
+const boyUyar=c=>{const m=+$("boy").value;return !m||(!c.statistics?.hiddenSubscriberCount&&+c.statistics?.subscriberCount<m)};
+const tarihten=()=>{const g=+$("gun").value;return g?new Date(Date.now()-g*864e5).toISOString():""};
+async function kanalBul(q){let d=q,m;try{d=decodeURIComponent(q)}catch{}
+ const p={part:"snippet,statistics,contentDetails"};
+ if(m=/(UC[\w-]{22})/.exec(d))p.id=m[1];else if(m=/@([^\/?#\s]+)/.exec(d))p.forHandle="@"+m[1];else throw Error("@takmaad veya kanal adresi yaz.");
+ const c=(await api("channels",p)).items?.[0];if(!c)throw Error("Kanal bulunamadı.");return c}
+async function yuklemeler(c,n){const l=await api("playlistItems",{part:"contentDetails",playlistId:c.contentDetails.relatedPlaylists.uploads,maxResults:n});
+ return toplu("videos",(l.items||[]).map(x=>x.contentDetails.videoId),PV)}
+function kopyala(metin,veri){const b=el("button","ana",metin);b.type="button";b.onclick=async()=>{try{await navigator.clipboard.writeText(veri);b.textContent="Kopyalandı, Claude’a yapıştır"}catch{b.textContent="Kopyalanamadı"}};return b}
+const satir=v=>"- "+v.snippet.title+" | "+v.snippet.channelTitle+" | "+say(v.statistics?.viewCount)+" izlenme | "+sure(v.contentDetails?.duration)+" | "+v.snippet.publishedAt.slice(0,10);
+const kayitlar=()=>{try{return JSON.parse(localStorage.getItem("ytKayit"))||[]}catch{return window.ky||[]}};
+const kayitYaz=l=>{window.ky=l;try{localStorage.setItem("ytKayit",JSON.stringify(l))}catch{}};
+function kayitDugme(id){const var_=()=>kayitlar().some(x=>x.id===id);const b=el("button","",var_()?"Kaydı sil":"Kaydet");b.type="button";b.onclick=()=>{let l=kayitlar();if(var_())l=l.filter(x=>x.id!==id);else{if(l.length>=50){$("durum").textContent="En fazla 50 video kaydedilir.";return}l=[...l,{id,not:""}]}kayitYaz(l);b.textContent=var_()?"Kaydı sil":"Kaydet"};return b}
+function rakamlar(l){const d=el("div","rakam");for(const[deger,ad]of l){const k=el("div");k.append(el("strong","",deger),ad);d.append(k)}return d}
+function detayDugme(v,kart){const b=el("button","","Detay");b.type="button";let acik;b.onclick=()=>{if(acik){acik.remove();acik=null;return}acik=el("div","genis");const s=v.snippet;
+ acik.append(el("p","kucuk","Etiketler:"),...(s.tags?.length?s.tags.map(t=>el("span","etiket",t)):[el("span","kucuk","yok")]),el("p","kucuk","Açıklama:"));
+ const a=el("div","kucuk",s.description||"yok");a.style.whiteSpace="pre-wrap";acik.append(a);kart.append(acik)};return b}
+async function kayitGoster(){const l=kayitlar(),n=++no;if(!l.length){$("durum").textContent="Henüz kayıt yok. Bir videoda “Kaydet”e bas.";return}
+ if(!backendOku()&&!oku()){$("durum").textContent="Önce backend adresi veya test API anahtarı kaydet.";return}
+ $("durum").textContent="Getiriliyor…";
+ try{const v=await toplu("videos",l.map(x=>x.id),PV);if(n!==no||secili!=="kayit")return;$("durum").textContent="";
+  $("sonuc").replaceChildren(...v.map(x=>{const k=videoKart(x),t=el("textarea","not");t.placeholder="Notun: bu videodan ne alacaksın?";t.value=l.find(y=>y.id===x.id)?.not||"";t.oninput=()=>kayitYaz(kayitlar().map(y=>y.id===x.id?{...y,not:t.value}:y));k.append(t);return k}))}
+ catch(h){if(n===no&&secili==="kayit")$("durum").textContent=h.message}}
+function tablo(k){const d=el("div","kart genis tablo"),t=el("table");const sira=(etiket,h)=>{const r=el("tr");for(const x of h)r.append(el(etiket,"",x));t.append(r)};
+ sira("th",["Kanal","Abone","İzlenme","Video"]);for(const c of k){const i=c.statistics||{};sira("td",[c.snippet.title,i.hiddenSubscriberCount?"gizli":say(i.subscriberCount),say(i.viewCount),say(i.videoCount)])}d.append(t);return d}
+function videoKart(v){const s=v.snippet,t=v.statistics||{},k=el("article","kart");k.dataset.kanal=s.channelId;
+ const r=s.thumbnails?.medium?.url;if(r){const i=el("img");i.src=r;i.alt="Video kapağı: "+s.title;i.loading="lazy";i.className="kapak-tikla";i.title="Benzer videoları keşfet";i.onclick=()=>{k.querySelector(".kesif-secim")?.remove();const secim=el("div","kesif-aciklama kesif-secim");secim.append(el("b","","Bu videodan neye göre benzer içerik bulalım?"));const actions=el("div","keşif");actions.append(benzerVideoDugme(v,"konu"),benzerVideoDugme(v,"kapak"));secim.append(actions);k.insertBefore(secim,k.querySelector(".sira"))};k.append(i)}
+ k.append(el("b","",s.title),(()=>{const p=el("p","kucuk");p.append(kanalAdi(s.channelId,s.channelTitle)," · "+new Date(s.publishedAt).toLocaleDateString("tr-TR")+" · "+sure(v.contentDetails?.duration));return p})(),
+ rakamlar([[say(t.viewCount),"izlenme"],[say(t.likeCount),"beğeni"],[say(t.commentCount),"yorum"]]));
+ const d=el("div","sira");d.append(baglanti("İzle","https://www.youtube.com/watch?v="+v.id),dugme("Yorumlar","yorum","https://youtu.be/"+v.id),dugme("Kanalı incele","incele","https://youtube.com/channel/"+s.channelId),detayDugme(v,k),kayitDugme(v.id),gizleDugme(s.channelId));
+ const kd=el("div","keşif");kd.append(benzerVideoDugme(v,"konu"),benzerVideoDugme(v,"kapak"));k.append(d,kd);return k}
+function kanalKart(c){const s=c.snippet,t=c.statistics||{},k=el("article","kart");
+ k.dataset.kanal=c.id;const ad=el("b");ad.append(kanalAdi(c.id,s.title));k.append(ad,rakamlar([[t.hiddenSubscriberCount?"gizli":say(t.subscriberCount),"abone"],[say(t.viewCount),"izlenme"],[say(t.videoCount),"video"]]),el("p","kucuk","Açılış: "+new Date(s.publishedAt).toLocaleDateString("tr-TR")+(s.country?" · "+s.country:"")));
+ const d=el("div","sira");d.append(dugme("Videolarını gör","incele","https://youtube.com/channel/"+c.id),rakipDugme(c.id),dugme("Benzerleri","benzer","https://youtube.com/channel/"+c.id),baglanti("YouTube’da aç","https://www.youtube.com/channel/"+c.id),gizleDugme(c.id));k.append(d);return k}
+function benzerVideoDugme(v,mod){const b=el("button",mod==="konu"?"konu":"kapak",mod==="konu"?"▶ Benzer konular":"▧ Benzer kapaklar");b.type="button";b.onclick=()=>benzerVideoAra(v,mod);return b}
+const DUR_KELIMELER=new Set("ve veya ile için bir bu şu o da de mı mi mu mü nasıl neden ne en çok daha video kanal youtube resmi yeni izle shorts the a an and of to in on for with from how why what".split(" "));
+function metinKelimeleri(v){const s=v.snippet||{};const raw=[...(s.tags||[]),s.title||"",(s.description||"").slice(0,900)].join(" ").toLocaleLowerCase("tr-TR");return [...new Set(raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9çğıöşü]+/gi," ").split(/\s+/).filter(w=>w.length>2&&!DUR_KELIMELER.has(w)))].slice(0,12)}
+function benzerAramaMetni(v){const tags=(v.snippet?.tags||[]).filter(x=>x.length>2).slice(0,4);const title=metinKelimeleri(v).slice(0,6);return [...new Set([...tags,...title])].join(" ").slice(0,90)||v.snippet?.title||""}
+function gorselImzasi(url){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=12;c.height=7;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,12,7);const d=x.getImageData(0,0,12,7).data;const out=[];for(let p=0;p<d.length;p+=4){out.push(d[p]/255,d[p+1]/255,d[p+2]/255)}resolve(out)}catch(e){reject(Error("Kapak görseli tarayıcı tarafından okunamadı."))}};im.onerror=()=>reject(Error("Kapak görseli yüklenemedi."));im.src=url})}
+function gorselSkoru(a,b){let fark=0;for(let i=0;i<Math.min(a.length,b.length);i++)fark+=Math.abs(a[i]-b[i]);return Math.max(0,Math.round(100*(1-fark/(a.length*1.0))))}
+function benzerlikSkoru(seed,v){const a=metinKelimeleri(seed),b=new Set(metinKelimeleri(v));if(!a.length||!b.size)return 0;let ortak=0;for(const w of a)if(b.has(w))ortak++;const kapsama=ortak/a.length,benzer=ortak/Math.max(1,new Set([...a,...b]).size);return Math.round(100*(kapsama*.7+benzer*.3))}
+async function benzerVideoAra(seed,mod){sakla();elenen=0;const n=++no;$('sonuc').replaceChildren();$('durum').textContent=mod==="kapak"?"Benzer konudaki videolar aranıyor, kapakları karşılaştırılıyor…":"Benzer konular ve videolar aranıyor…";scrollTo({top:0,behavior:"smooth"});
+ try{
+  const q=benzerAramaMetni(seed);if(!q)throw Error("Bu videodan arama kelimesi çıkarılamadı.");
+  const j=await api("search",{part:"snippet",type:"video",q,maxResults:50,order:"viewCount",regionCode:$('bolge').value});
+  const ids=[...new Set((j.items||[]).map(x=>x.id?.videoId).filter(id=>id&&id!==seed.id))];
+  if(!ids.length)throw Error("Benzer içerik bulunamadı.");
+  let vids=await toplu("videos",ids,PV);vids=await ele(vids.filter(v=>v.snippet?.channelId!==seed.snippet.channelId&&tipUyar(v)));
+  if(mod==="konu")vids.sort((a,b)=>benzerlikSkoru(seed,b)-benzerlikSkoru(seed,a)||(+b.statistics?.viewCount||0)-(+a.statistics?.viewCount||0));
+  else{
+   const seedUrl=seed.snippet?.thumbnails?.high?.url||seed.snippet?.thumbnails?.medium?.url;
+   if(!seedUrl)throw Error("Seçilen videonun kapak görseli bulunamadı.");
+   const seedSig=await gorselImzasi(seedUrl);
+   const ranked=[];
+   for(let i=0;i<vids.length;i+=5){const group=vids.slice(i,i+5);const scores=await Promise.all(group.map(async v=>{const u=v.snippet?.thumbnails?.high?.url||v.snippet?.thumbnails?.medium?.url;try{return{v,score:gorselSkoru(seedSig,await gorselImzasi(u))}}catch{return{v,score:-1}}}));ranked.push(...scores)}
+   vids=ranked.filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).map(x=>{x.v._kapakSkoru=x.score;return x.v});
+   if(!vids.length)throw Error("Kapaklar tarayıcıda karşılaştırılamadı. Bu özellik bazı cihazlarda görsel güvenlik kısıtlamasına takılabilir.");
+  }
+  if(n!==no)return;
+  const bas=el("section","kart genis");const head=el("div","kesif-baslik");head.append(el("b","",mod==="konu"?"Bu videoya benzer konular":"Bu videoya benzer kapak tarzları"),el("span","kesif-rozet",vids.length+" video"));bas.append(head,el("p","kucuk","Referans: "+seed.snippet.title),el("div","kesif-aciklama",mod==="konu"?"Başlık, etiket ve açıklama kelimelerine göre adaylar bulundu; konu eşleşmesi, video izlenmesi ve kanal farklılığıyla sıralandı. Aynı kanal sonuçları çıkarıldı.":"Önce benzer konu aramasından adaylar bulundu; sonra kapakların renk ve görsel dağılımı karşılaştırıldı. Bu, yapay zekâ ile sahne/nesne tanıma değil, yaklaşık görsel benzerlik ölçümüdür."));
+  const kanalMap=new Map();for(const v of vids){const id=v.snippet.channelId;let c=kanalMap.get(id);if(!c){c={id,title:v.snippet.channelTitle,count:0,views:0,video:v};kanalMap.set(id,c)}c.count++;c.views+=Number(v.statistics?.viewCount||0);if(Number(v.statistics?.viewCount||0)>Number(c.video.statistics?.viewCount||0))c.video=v}
+  const kanallar=[...kanalMap.values()].sort((a,b)=>b.count-a.count||b.views-a.views);
+  const kh=el("p","kucuk");kh.textContent="Bu tarz içerik üreten kanallar · eşleşen video sayısına göre";bas.append(kh);
+  const ks=el("div","tablo"),tab=el("table");const tr=el("tr");["Sıra / Kanal","Eşleşme","Toplam izlenme",""].forEach(x=>tr.append(el("th","",x)));tab.append(tr);
+  kanallar.slice(0,15).forEach((c,i)=>{const r=el("tr");const ilk=el("td","",(i+1)+". ");ilk.append(kanalAdi(c.id,c.title));r.append(ilk,el("td","",String(c.count)),el("td","",say(c.views)));const td=el("td");td.append(dugme("Kanalı aç","incele","https://youtube.com/channel/"+c.id));r.append(td);tab.append(r)});ks.append(tab);bas.append(ks);
+  const vh=el("p","kucuk");vh.textContent=mod==="konu"?"Benzer videolar · konu yakınlığı ve izlenmeye göre":"Benzer kapaklar · görsel benzerlik puanına göre";bas.append(vh);
+  const cards=vids.slice(0,30).map(v=>{const card=videoKart(v);if(mod==="kapak")card.append(el("span","etiket skor","Kapak benzerliği: %"+v._kapakSkoru));else card.append(el("span","etiket","Konu eşleşmesi: %"+benzerlikSkoru(seed,v)));return card});
+  $('durum').textContent="";$('sonuc').replaceChildren(bas,...cards);
+ }catch(e){if(n===no)$('durum').textContent=e.message||"Benzer videolar bulunamadı."}
+}
+
+const PV="snippet,statistics,contentDetails";
+let elenen=0;
+const gizliler=()=>{try{return JSON.parse(localStorage.getItem("ytGizli"))||[]}catch{return window.gz||[]}};
+const gizle=id=>{const l=[...new Set([...gizliler(),id])];window.gz=l;try{localStorage.setItem("ytGizli",JSON.stringify(l))}catch{}};
+const sade=x=>(x||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/);
+const ONEK=["futbol","football","muzik","music","sarki","haber","belediye","bakanli"];
+const TAM=new Set("soccer galatasaray fenerbahce besiktas trabzonspor messi ronaldo song klip lyrics vevo remix news gundem trt resmi official holding vlog podcast roportaj reaction".split(" "));
+const yasak=x=>sade(x).some(w=>TAM.has(w)||ONEK.some(o=>w.startsWith(o)));
+function uygunKanal(c){if(gizliler().includes(c.id))return false;if(!$("yuz").checked)return true;
+ return !(+c.statistics?.subscriberCount>=1e6)&&!yasak(c.snippet.title)&&!(c.topicDetails?.topicCategories||[]).some(t=>/music|\/sport|football|basketball|politics/i.test(t))}
+function uygunVideo(v){if(gizliler().includes(v.snippet.channelId))return false;if(!$("yuz").checked)return true;
+ return !["10","17","25"].includes(v.snippet.categoryId)&&!yasak(v.snippet.title)&&!yasak(v.snippet.channelTitle)}
+async function ele(vids){const once=vids.filter(uygunVideo);
+ const cs=await toplu("channels",[...new Set(once.map(v=>v.snippet.channelId))],"snippet,statistics,topicDetails");
+ const iyi=new Set(cs.filter(uygunKanal).map(c=>c.id)),son=once.filter(v=>iyi.has(v.snippet.channelId));elenen+=vids.length-son.length;return son}
+function kanalAdi(id,ad){const a=baglanti(ad,"https://www.youtube.com/channel/"+id);a.className="kanal";return a}
+function gizleDugme(id){const b=el("button","","Gizle");b.type="button";b.onclick=()=>{gizle(id);for(const k of [...$("sonuc").querySelectorAll("article")])if(k.dataset.kanal===id)k.remove()};return b}
+const gecmis=[];
+function sakla(){gecmis.push({s:secili,q:$("q").value,d:$("durum").textContent,y:scrollY,n:[...$("sonuc").childNodes]});$("geri").hidden=false}
+$("geri").onclick=()=>{const x=gecmis.pop();if(!x)return;no++;sec(x.s);$("q").value=x.q;$("sonuc").replaceChildren(...x.n);$("durum").textContent=x.d;$("geri").hidden=!gecmis.length;scrollTo(0,x.y)};
+const NISLER=[["📜","Tarih ve belgesel","tarih belgeseli animasyon","animated history documentary","#7a2e12,#d8741f"],["🕯️","Gizem ve hikâyeler","gizemli olaylar hikayesi","unsolved mysteries stories","#0d2a33,#2f7d7a"],["💰","Finans ve ekonomi","para ve finans anlatımı animasyon","personal finance explained animation","#10243f,#2b6cb0"],["✏️","2D animasyon","çöp adam animasyon anlatım","stickman explainer animation","#4a4032,#b59e6d"],["🪐","Bilim ve uzay","uzay belgeseli türkçe seslendirme","space documentary narrated","#1a0f3d,#6b46c1"],["🌍","Bilgi ve liste","ilginç bilgiler listesi","interesting facts top 10","#0f3d2a,#2f9e6b"]];
+const terim=n=>$("bolge").value==="TR"?n[2]:n[3];
+let sira=0;
+for(const n of NISLER){const b=el("button");b.type="button";const g=el("span","",n[0]);g.style.background="linear-gradient(135deg,"+n[4]+")";b.append(g,n[1]);
+ b.onclick=()=>{sakla();sec("nis");$("q").value=terim(n);$("form").requestSubmit();scrollTo(0,0)};$("nisler").append(b)}
+const nisGoster=()=>$("nisler").hidden=!(["nis","video"].includes(secili)&&!$("sonuc").childNodes.length);
+new MutationObserver(nisGoster).observe($("sonuc"),{childList:true});
+const IS={
+ async video(q){const j=await api("search",{part:"snippet",type:"video",q,maxResults:25,order:"viewCount",regionCode:$("bolge").value,videoDuration:$("sure").value,publishedAfter:tarihten()});
+  const v=await ele(await toplu("videos",(j.items||[]).map(x=>x.id.videoId),PV));
+  return v.length?[kopyala("Listeyi kopyala (Claude’a sor)","YouTube’da \""+q+"\" aramasında çıkan videolar. Hangi başlık ve konu fikirleri öne çıkıyor?\n\n"+v.map(satir).join("\n")),...v.map(videoKart)]:[]},
+ async nis(q){
+  const j=q?await api("search",{part:"snippet",type:"video",q,maxResults:50,order:"viewCount",regionCode:$("bolge").value,publishedAfter:tarihten()}):await api("videos",{part:PV,chart:"mostPopular",regionCode:$("bolge").value,maxResults:50});
+  const vids=(q?await toplu("videos",(j.items||[]).map(x=>x.id.videoId).filter(Boolean),PV):(j.items||[])).filter(v=>tipUyar(v)&&(!+$("gun").value||Date.parse(v.snippet.publishedAt)>=Date.now()-+$("gun").value*864e5));
+  const temiz=await ele(vids);vids.length=0;vids.push(...temiz);
+  const ids=[...new Set(vids.map(v=>v.snippet.channelId))].slice(0,40);
+  const channels=(await toplu("channels",ids,"snippet,statistics,contentDetails")).filter(boyUyar);
+  const byChannel=new Map();
+  for(const v of vids){const id=v.snippet.channelId;if(!byChannel.has(id))byChannel.set(id,[]);byChannel.get(id).push(v)}
+  const scored=channels.map(c=>{const vs=byChannel.get(c.id)||[];const views=vs.map(v=>+v.statistics?.viewCount||0).sort((a,b)=>a-b);const median=views.length?(views.length%2?views[(views.length-1)/2]:(views[views.length/2-1]+views[views.length/2])/2):0;const subs=+c.statistics?.subscriberCount||0;const ratio=subs?median/subs:0;const avg=views.length?views.reduce((a,b)=>a+b,0)/views.length:0;const score=Math.round(Math.min(35,ratio*35)+Math.min(25,vs.length*5)+Math.min(20,Math.log10(avg+1)*4)+Math.min(20,(subs&&subs<100000)?20:subs<500000?12:5));return{c,vs,median,ratio,avg,score}}).sort((a,b)=>b.score-a.score);
+  const intro=el("section","kart genis");intro.append(el("b","","Niş fırsat analizi"+(q?": "+q:" · seçili filtrelerle")),el("p","kucuk",q?"YouTube arama sonuçlarından kanal bazlı fırsat puanı hesaplandı.":"Bölgenin popüler videolarından kanal bazlı niş sinyalleri çıkarıldı. Puan; aboneye göre tipik video performansı, bulunan video sayısı ve izlenme düzeyini birleştirir. Bu puan gerçek arama hacmi veya kesin rekabet ölçümü değildir."),rakamlar([[String(vids.length),"incelenen video"],[String(channels.length),"kanal"],[scored.length?String(Math.round(scored.reduce((a,x)=>a+x.score,0)/scored.length)):"—","ortalama fırsat"]]));
+  if(!scored.length)return[intro,el("p","kart","Bu aramada uygun kanal bulunamadı. Daha geniş bir konu veya farklı ülke deneyebilirsin.")];
+  return[intro,el("p","kucuk","Fırsat puanına göre sıralanan kanallar"),...scored.slice(0,25).flatMap(x=>{const k=kanalKart(x.c);k.append(el("span","etiket skor","Fırsat puanı: "+x.score+"/100"),el("p","kucuk",x.vs.length+" eşleşen video · Medyan izlenme/abone: %"+Math.round(x.ratio*100)+" · Medyan izlenme: "+say(x.median)));const top=x.vs.sort((a,b)=>(+b.statistics?.viewCount||0)-(+a.statistics?.viewCount||0))[0];return[k,...(top?[videoKart(top)]:[])]})];
+ },
+ async firsat(q){
+  const j=q?await api("search",{part:"snippet",type:"video",q,maxResults:50,order:"viewCount",regionCode:$("bolge").value,publishedAfter:tarihten(),videoDuration:$("sure").value}):await api("videos",{part:PV,chart:"mostPopular",regionCode:$("bolge").value,maxResults:50});
+  const vids=(q?await toplu("videos",(j.items||[]).map(x=>x.id.videoId).filter(Boolean),PV):(j.items||[])).filter(v=>tipUyar(v)&&(!+$("gun").value||Date.parse(v.snippet.publishedAt)>=Date.now()-+$("gun").value*864e5));
+  const temiz=await ele(vids);vids.length=0;vids.push(...temiz);
+  const ids=[...new Set(vids.map(v=>v.snippet.channelId))].slice(0,40);
+  const cs=(await toplu("channels",ids,"snippet,statistics")).filter(boyUyar);
+  const cm=new Map(cs.map(c=>[c.id,c]));
+  const ranked=vids.map(v=>{const c=cm.get(v.snippet.channelId);if(!c)return null;const views=+v.statistics?.viewCount||0,subs=+c.statistics?.subscriberCount||0,age=Math.max(1,(Date.now()-Date.parse(v.snippet.publishedAt))/864e5),daily=views/age,ratio=subs?views/subs:0;const score=Math.round(Math.min(40,ratio*12)+Math.min(30,Math.log10(daily+1)*7)+Math.min(20,Math.log10(views+1)*3)+Math.min(10,age<30?10:age<90?7:4));return{v,c,score,daily,ratio}}).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,25);
+  const head=el("section","kart genis");head.append(el("b","","İçerik fırsatları"+(q?": "+q:" · popüler videolardan")),el("p","kucuk","Küçük/orta kanallarda yüksek video performansı ve günlük ortalama izlenme birlikte puanlanır. Bu bir keşif sıralamasıdır; gelecekteki başarı garantisi değildir."));
+  return[head,...ranked.map(x=>{const k=videoKart(x.v);k.append(el("span","etiket skor","Fırsat skoru "+x.score+"/100"),el("p","kucuk",x.c.snippet.title+" · "+say(x.c.statistics?.subscriberCount)+" abone · "+say(Math.round(x.daily))+" günlük ortalama izlenme · "+(x.ratio?x.ratio.toFixed(1)+"× abone": "abone oranı yok")));return k})];
+ },
+ async anahtar(q){
+  const terms=[q,...q.split(/[ ,]+/).filter(x=>x.length>2).slice(0,3).map(x=>q+" "+x)];
+  const results=[];
+  for(const term of [...new Set(terms)].slice(0,4)){const j=await api("search",{part:"snippet",type:"video",q:term,maxResults:25,order:"relevance",regionCode:$("bolge").value,publishedAfter:tarihten()});const vs=await ele(await toplu("videos",(j.items||[]).map(x=>x.id.videoId).filter(Boolean),PV));const views=vs.map(v=>+v.statistics?.viewCount||0).sort((a,b)=>a-b);const med=views.length?(views.length%2?views[(views.length-1)/2]:(views[views.length/2-1]+views[views.length/2])/2):0;const channels=new Set(vs.map(v=>v.snippet.channelId)).size;results.push({term,vs,med,channels})}
+  const head=el("section","kart genis");head.append(el("b","","Anahtar kelime araştırması"),el("p","kucuk","YouTube Data API arama hacmi vermez. Bu modül gerçek aylık arama hacmi yerine örneklem sonuç sayısı, kanal çeşitliliği ve video izlenme medyanını rekabet göstergesi olarak kullanır."));
+  const table=el("div","kart genis tablo"),t=el("table"),r=el("tr");["Kelime","Bulunan video","Kanal","Medyan izlenme","Sinyal"].forEach(x=>r.append(el("th","",x)));t.append(r);
+  results.forEach(x=>{const row=el("tr"),signal=x.channels>=18?"Yüksek rekabet":x.channels>=9?"Orta rekabet":"Daha az kanal";[x.term,String(x.vs.length),String(x.channels),say(x.med),signal].forEach(y=>row.append(el("td","",y)));t.append(row)});table.append(t);head.append(table);
+  return[head,...results.flatMap(x=>[el("p","kucuk","Örnek sonuçlar: "+x.term),...x.vs.slice(0,5).map(videoKart)])];
+ },
+ async kanalbul(q){
+  const j=await api("search",{part:"snippet",type:"channel",q,maxResults:50,regionCode:$("bolge").value});const ids=[...new Set((j.items||[]).map(x=>x.id?.channelId).filter(Boolean))];const cs=(await toplu("channels",ids,"snippet,statistics,topicDetails")).filter(c=>boyUyar(c)&&uygunKanal(c)).sort((a,b)=>(+b.statistics?.subscriberCount||0)-(+a.statistics?.subscriberCount||0));
+  return[el("p","kucuk",cs.length+" kanal bulundu. Abone sayısına göre sıralandı."),...cs.map(kanalKart)];
+ },
+ async lab(q){
+  const j=q?await api("search",{part:"snippet",type:"video",q,maxResults:40,order:"viewCount",regionCode:$("bolge").value,publishedAfter:tarihten(),videoDuration:$("sure").value}):await api("videos",{part:PV,chart:"mostPopular",regionCode:$("bolge").value,maxResults:40});const vs=(q?await toplu("videos",(j.items||[]).map(x=>x.id.videoId).filter(Boolean),PV):(j.items||[])).filter(v=>tipUyar(v)&&(!+$("gun").value||Date.parse(v.snippet.publishedAt)>=Date.now()-+$("gun").value*864e5));const counts=new Map();const temiz=await ele(vs);vs.length=0;vs.push(...temiz);for(const v of vs){for(const w of metinKelimeleri(v)){counts.set(w,(counts.get(w)||0)+1)}}const words=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,15);const head=el("section","kart genis");head.append(el("b","","Video Lab · içerik kalıpları"),el("p","kucuk","Arama sonuçlarının başlık, açıklama ve etiketlerinden sık geçen terimler çıkarıldı. Bunlar otomatik içerik fikri taslaklarıdır; üretken yapay zekâ çıktısı değildir."));const tags=el("div");words.forEach(([w,n])=>tags.append(el("span","etiket",w+" · "+n)));head.append(tags);const ideas=words.slice(0,8).map(([w])=> (q?"“"+q+" | "+w+"”":"“"+w+"” trendi")+" konulu kısa/uzun video: problem → merak uyandıran soru → 3 örnek → sonuç");const list=el("div","kart genis");list.append(el("b","","İçerik fikri taslakları"),...ideas.map(x=>el("p","kucuk",x)));return[head,list,kopyala("Fikirleri kopyala",ideas.join("\n")),...vs.slice(0,15).map(videoKart)];
+ },
+ async outlier(q){
+  const j=q?await api("search",{part:"snippet",type:"video",q,maxResults:50,order:"viewCount",regionCode:$("bolge").value,videoDuration:$("sure").value,publishedAfter:tarihten()}):await api("videos",{part:PV,chart:"mostPopular",regionCode:$("bolge").value,maxResults:50});
+  const adayIds=[...new Set((q?(j.items||[]).map(x=>x.id?.videoId):(j.items||[]).map(x=>x.id)).filter(Boolean))];
+  if(!adayIds.length)return[];
+  const ilk=await ele(await toplu("videos",adayIds,PV));
+  const kanalIdleri=[...new Set(ilk.map(v=>v.snippet.channelId))].slice(0,25);
+  if(!kanalIdleri.length)return[];
+  const kanallar=(await toplu("channels",kanalIdleri,"snippet,statistics,contentDetails")).filter(boyUyar);
+  if(!kanallar.length)return[];
+  const listeler=await Promise.all(kanallar.map(async c=>{
+   try{
+    const l=await api("playlistItems",{part:"contentDetails",playlistId:c.contentDetails.relatedPlaylists.uploads,maxResults:15});
+    return{id:c.id,ids:(l.items||[]).map(x=>x.contentDetails.videoId)};
+   }catch{return{id:c.id,ids:[]}}
+  }));
+  const tumIdler=[...new Set([...adayIds,...listeler.flatMap(x=>x.ids)])];
+  const videolar=await toplu("videos",tumIdler,PV);
+  const videoMap=new Map(videolar.map(v=>[v.id,v]));
+  const kanalSet=new Set(kanallar.map(c=>c.id));
+  const gruplar=new Map(listeler.map(x=>[x.id,x.ids.map(id=>videoMap.get(id)).filter(Boolean).filter(tipUyar)]));
+  const medyan=degerler=>{
+   const a=degerler.filter(x=>Number.isFinite(x)&&x>0).sort((x,y)=>x-y);
+   if(!a.length)return 0;
+   const m=Math.floor(a.length/2);
+   return a.length%2?a[m]:(a[m-1]+a[m])/2;
+  };
+  const gunluk=v=>Number(v.statistics?.viewCount||0)/Math.max(1,(Date.now()-Date.parse(v.snippet.publishedAt))/86400000);
+  const esik=Number($("outlierEsik").value);
+  const adaylar=ilk.filter(v=>kanalSet.has(v.snippet.channelId)&&tipUyar(v));
+  const puanli=adaylar.map(v=>{
+   const emsaller=(gruplar.get(v.snippet.channelId)||[]).filter(x=>x.id!==v.id&&x.statistics?.viewCount!=null);
+   const baz=medyan(emsaller.map(gunluk));
+   const hiz=gunluk(v);
+   return{v,baz,hiz,oran:baz?hiz/baz:0,emsal:emsaller.length};
+  }).filter(x=>x.baz>0&&x.emsal>=3&&x.oran>=esik).sort((a,b)=>b.oran-a.oran).slice(0,20);
+  const aciklama=el("p","kucuk","Outlier puanı = videonun günlük ortalama izlenmesi / kanalın son 15 videosunun günlük ortalama izlenme medyanı. En fazla 25 kanal incelenir. Bu değer saatlik büyüme değil, yayın tarihinden bugüne hesaplanan yaklaşık günlük ortalamadır.");
+  if(!puanli.length)return[aciklama,el("p","kart","Bu eşikte uygun video bulunamadı. Daha düşük bir outlier eşiği veya daha geniş tarih aralığı deneyebilirsin.")];
+  return[aciklama,...puanli.map(x=>{
+   const kart=videoKart(x.v);
+   kart.append(el("p","etiket","Outlier "+x.oran.toFixed(1)+"×"),el("p","kucuk","Günlük ortalama: "+say(Math.round(x.hiz))+" izlenme · Kanal medyanı: "+say(Math.round(x.baz))+" izlenme"));
+   return kart;
+  })];
+ },
+ async benzer(q){
+  const c=await kanalBul(q);
+  $("durum").textContent="Kanalın içerik geçmişi taranıyor…";
+  const uploads=await yuklemeler(c,50);
+  if(!uploads.length)throw Error("Bu kanalda video bulunamadı.");
+  // Son 50 yüklemeden farklı konu kümelerini temsil eden 8 video seç.
+  const seeds=[...uploads].sort((a,b)=>(+b.statistics?.viewCount||0)-(+a.statistics?.viewCount||0)).slice(0,8);
+  const kanalPuan=new Map(), videoIds=new Set(), queryCount=seeds.length;
+  for(let i=0;i<seeds.length;i++){
+   const seed=seeds[i],terms=metinKelimeleri(seed).slice(0,7);
+   const query=[...new Set([...(seed.snippet.tags||[]).slice(0,2),...terms])].join(" ").slice(0,90)||seed.snippet.title;
+   $("durum").textContent="Benzer kanal taraması: "+(i+1)+"/"+queryCount+" konu inceleniyor…";
+   const j=await api("search",{part:"snippet",type:"video",q:query,maxResults:50,order:"relevance",regionCode:$("bolge").value});
+   for(const item of j.items||[]){
+    const id=item.id?.videoId,channelId=item.snippet?.channelId;
+    if(!id||!channelId||channelId===c.id)continue;
+    videoIds.add(id);
+    const x=kanalPuan.get(channelId)||{id:channelId,title:item.snippet.channelTitle,queries:0,videoIds:new Set(),views:0,example:item};
+    if(!x.videoIds.has(id))x.videoIds.add(id);
+    x.queries=Math.max(x.queries,i+1); // overwritten below with unique query set
+    if(!x.querySet)x.querySet=new Set();
+    x.querySet.add(i);
+    kanalPuan.set(channelId,x);
+   }
+  }
+  if(!kanalPuan.size)throw Error("Benzer kanal bulunamadı. Farklı ülke veya kanal deneyebilirsin.");
+  const allVideos=await toplu("videos",[...videoIds].slice(0,400),PV);
+  const channelIds=[...kanalPuan.keys()];
+  const channels=(await toplu("channels",channelIds,"snippet,statistics,contentDetails,topicDetails")).filter(c=>boyUyar(c)&&uygunKanal(c));
+  const channelMap=new Map(channels.map(x=>[x.id,x]));
+  for(const v of allVideos){const x=kanalPuan.get(v.snippet.channelId);if(x){x.views+=Number(v.statistics?.viewCount||0);if(!x.example||Number(v.statistics?.viewCount||0)>Number(x.example.statistics?.viewCount||0))x.example=v}}
+  const ranked=[...kanalPuan.values()].filter(x=>channelMap.has(x.id)).map(x=>{
+   const c2=channelMap.get(x.id),subs=Number(c2.statistics?.subscriberCount||0);
+   const coverage=x.querySet?.size||1,matched=x.videoIds.size;
+   const score=Math.round(Math.min(55,coverage/queryCount*55)+Math.min(25,matched/8*25)+Math.min(20,Math.log10(x.views+1)*3));
+   return{...x,c:c2,coverage,matched,score};
+  }).sort((a,b)=>b.score-a.score||b.coverage-a.coverage||b.views-a.views).slice(0,60);
+  if(!ranked.length)throw Error("Filtrelere uygun benzer kanal bulunamadı. Kanal büyüklüğü filtresini genişlet.");
+  const intro=el("section","kart genis");
+  intro.append(el("b","","Genişletilmiş benzer kanal keşfi"),el("p","kucuk",c.snippet.title+" kanalının son 50 yüklemesinden seçilen 8 temsilî video üzerinden arama yapıldı. Eşleşen kanallar konu kapsamı, bulunan video sayısı ve toplam izlenmeye göre sıralandı."),rakamlar([[String(uploads.length),"incelenen kaynak video"],[String(ranked.length),"eşleşen kanal"],[String(queryCount),"konu araması"]]));
+  const note=el("p","kucuk","Sonuçlar YouTube arama sonuçlarına dayalıdır; aynı görsel/anlatım tarzını kesin olarak doğrulamaz. Daha geniş tarama daha fazla API kotası kullanır.");
+  return[intro,note,...ranked.map((x,i)=>{const card=kanalKart(x.c);card.append(el("span","etiket skor","Benzerlik sinyali "+x.score+"/100"),el("p","kucuk",x.coverage+"/"+queryCount+" konu aramasında göründü · "+x.matched+" eşleşen video · "+say(x.views)+" toplam izlenme"));return card})];
+ },
+ async rakip(){const l=rakipler();if(!l.length)throw Error("Henüz rakip yok. Bir kanal kartında “Rakibe ekle”ye bas.");
+  const k=await toplu("channels",l,"snippet,statistics,contentDetails");
+  const v=(await Promise.all(k.map(c=>yuklemeler(c,8).catch(()=>[])))).flat().filter(tipUyar).sort((a,b)=>b.snippet.publishedAt.localeCompare(a.snippet.publishedAt));
+  return [tablo(k),...k.map(c=>{const x=kanalKart(c);x.classList.add("genis");return x}),el("p","kucuk","Rakiplerin son videoları, yeniden eskiye:"),...v.map(videoKart)]},
+ async incele(q){const c=await kanalBul(q);const v=(await yuklemeler(c,50)).filter(tipUyar);
+  v.sort((a,b)=>(+b.statistics?.viewCount||0)-(+a.statistics?.viewCount||0));
+  const kart=kanalKart(c);kart.classList.add("genis");
+  return [kart,el("p","kucuk","Son videolar ("+v.length+"), en çok izlenenden aza:"),...v.map(videoKart)]},
+ async yorum(q){const m=/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/.exec(q);if(!m)throw Error("Video adresini yapıştır.");
+  const j=await api("commentThreads",{part:"snippet",videoId:m[1],order:"relevance",textFormat:"plainText",maxResults:100});
+  const y=(j.items||[]).map(x=>x.snippet.topLevelComment.snippet);
+  const kopya=el("button","ana","Yorumları kopyala (Claude’a yapıştır)");
+  kopya.onclick=async()=>{try{await navigator.clipboard.writeText("Bu YouTube yorumlarında izleyici ne istiyor?\n\n"+y.map(c=>"- "+c.textDisplay).join("\n"));kopya.textContent="Kopyalandı"}catch{kopya.textContent="Kopyalanamadı"}};
+  return [kopya,...y.map(c=>{const k=el("article","kart");k.append(el("div","",c.textDisplay),el("p","kucuk",say(c.likeCount)+" beğeni"));return k})]},
+ async trend(){const j=await api("videos",{part:PV,chart:"mostPopular",regionCode:$("bolge").value,maxResults:25});return (await ele(j.items||[])).filter(tipUyar).map(videoKart)}
+};
+let no=0;
+$("form").onsubmit=async e=>{e.preventDefault();
+ if(!backendOku()&&!oku()){$("ayar").hidden=false;$ ("durum").textContent="Önce backend adresi veya test API anahtarı kaydet.";$ ("anahtar").focus();return}
+ let q=$("q").value.trim();if(!q&&OPS(secili)){q=terim(NISLER[sira++%NISLER.length]);$("q").value=q}if(!q&&!BOS(secili)&&!OPS(secili)){$("durum").textContent="Bu arama için bir kelime veya kanal bilgisi yaz.";return}
+ const n=++no,s=secili;elenen=0;$("durum").textContent="Getiriliyor…";$("sonuc").replaceChildren();
+ try{const k=await IS[s](q);if(n!==no||s!==secili)return;$("durum").textContent=(k.length?"":"Sonuç yok. ")+(elenen>0?elenen+" video filtreye takıldı.":"");$("sonuc").replaceChildren(...k)}
+ catch(h){if(n===no&&s===secili)$("durum").textContent=h.message}};
+$("yan").onchange=()=>$("sonuc").classList.toggle("izgara",$("yan").checked);
+$("ayarDugme").onclick=()=>$("ayar").hidden=!$("ayar").hidden;
+$("kaydet").onclick=()=>{const v=$("anahtar").value.trim();if(!v)return;yaz(v);$("anahtar").value="";$("ayar").hidden=true;$("durum").textContent="Test API anahtarı kaydedildi. Üretimde backend kullan."};
+$("sil").onclick=()=>{yaz("");$("anahtar").value="";$("durum").textContent="Tarayıcıdaki test anahtarı silindi."};
+$("backend").value=backendOku();
+$("backendKaydet").onclick=()=>{const v=$("backend").value.trim().replace(/\/$/,"");if(!/^https:\/\//i.test(v)){ $("durum").textContent="Geçerli bir HTTPS backend adresi gir.";return}backendYaz(v);$("ayar").hidden=true;$("durum").textContent="Backend adresi kaydedildi. YouTube istekleri backend üzerinden yapılacak."};
+$("backendSil").onclick=()=>{backendYaz("");$("backend").value="";$("durum").textContent="Backend adresi silindi."};
+sec("nis");nisGoster();if(!oku()&&!backendOku())$("ayar").hidden=false;
+</script>
+</body>
+</html>
